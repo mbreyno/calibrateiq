@@ -291,3 +291,11 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated, service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
   GRANT USAGE, SELECT ON SEQUENCES TO anon, authenticated, service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Altruist integration: see scripts/altruist-integration.sql (migration
+-- altruist_integration). Adds public.altruist_connections, one row per firm,
+-- with OAuth tokens held encrypted in Supabase Vault, plus SECURITY DEFINER
+-- token functions. anon/authenticated have no grants on the table or the
+-- functions (the default privileges above are revoked for it); only the
+-- service role, used by /api/altruist/*, can reach them.

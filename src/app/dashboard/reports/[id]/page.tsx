@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { requireWrite, saveErrorMessage } from '@/lib/requireWrite'
 import SaveErrorNotice from '@/components/SaveErrorNotice'
+import AltruistImport, { useAltruistStatus } from '@/components/AltruistImport'
 import {
   calculateRiskProfile,
   calculateAge,
@@ -546,6 +547,10 @@ function newAccountRow(): ClientAccount {
   return { id: crypto.randomUUID(), label: '', last_four: '', tax_treatment: 'Taxable', strategy: '', purpose: '', managed: true, considerations: '' }
 }
 
+function isBlankAccountRow(r: ClientAccount): boolean {
+  return !r.label.trim() && !r.last_four.trim() && !r.strategy && !r.purpose.trim() && !(r.considerations ?? '').trim()
+}
+
 function AccountsCard({ accounts, onSave }: {
   accounts: ClientAccount[]
   onSave: (rows: ClientAccount[]) => Promise<void>
@@ -554,10 +559,13 @@ function AccountsCard({ accounts, onSave }: {
   const [draft, setDraft] = useState<ClientAccount[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
+  const altruist = useAltruistStatus(editing)
 
   const startEdit = () => {
     setDraft(accounts.length > 0 ? accounts.map(a => ({ ...a })) : [newAccountRow()])
     setError(null)
+    setImporting(false)
     setEditing(true)
   }
 
@@ -671,12 +679,38 @@ function AccountsCard({ accounts, onSave }: {
             </div>
           ))}
         </div>
-        <button
-          onClick={() => setDraft(prev => [...prev, newAccountRow()])}
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-forest-900 border border-dashed border-cream-400 px-3.5 py-2 rounded-xl hover:bg-cream-50 transition-colors"
-        >
-          <span className="text-base leading-none">+</span> Add account
-        </button>
+        <div className="mt-3 flex items-center gap-3 flex-wrap">
+          <button
+            onClick={() => setDraft(prev => [...prev, newAccountRow()])}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-forest-900 border border-dashed border-cream-400 px-3.5 py-2 rounded-xl hover:bg-cream-50 transition-colors"
+          >
+            <span className="text-base leading-none">+</span> Add account
+          </button>
+          {altruist?.available && (altruist.connected ? (
+            !importing && (
+              <button onClick={() => setImporting(true)}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-forest-900 border border-cream-400 px-3.5 py-2 rounded-xl hover:bg-cream-50 transition-colors">
+                Import from Altruist
+              </button>
+            )
+          ) : (
+            <span className="text-xs text-forest-500">
+              {altruist.canManage
+                ? <>To import accounts from Altruist, {altruist.needsReauth ? 'reconnect' : 'connect'} it in <Link href="/dashboard/settings#integrations" className="underline hover:text-forest-800">Settings</Link>.</>
+                : 'To import accounts from Altruist, ask your firm admin to connect it in Settings.'}
+            </span>
+          ))}
+        </div>
+        {importing && (
+          <AltruistImport
+            existing={draft}
+            onClose={() => setImporting(false)}
+            onAdd={rows => {
+              setDraft(prev => [...prev.filter(r => !isBlankAccountRow(r)), ...rows])
+              setImporting(false)
+            }}
+          />
+        )}
         <SaveErrorNotice message={error} className="mt-5" />
         <div className="flex gap-2 mt-5">
           <button onClick={() => setEditing(false)}

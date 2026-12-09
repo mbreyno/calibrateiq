@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { applyBrandColors } from '@/lib/colorUtils'
 import { requireWrite, saveErrorMessage, type WriteResult } from '@/lib/requireWrite'
 import SaveErrorNotice from '@/components/SaveErrorNotice'
+import AltruistSettingsCard from '@/components/AltruistSettingsCard'
 import type { InvestmentPreference, CustomQuestion } from '@/types'
 
 // ─── Plan metadata ─────────────────────────────────────────────────────────────
@@ -1257,6 +1258,8 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+
+      <AltruistSettingsCard />
 
       {/* ── Subscription ────────────────────────────────────────────────── */}
       {!isSubUser && (
