@@ -223,19 +223,26 @@ export async function POST(req: NextRequest) {
     type: 'invite',
     email,
     options: {
-      data: {
-        parent_advisor_id: advisor.id,
-        role: 'sub_user',
-      },
       redirectTo: `${APP_URL}/auth/confirm`,
     },
   })
 
-  if (linkError || !linkData?.properties?.action_link) {
+  if (linkError || !linkData?.properties?.action_link || !linkData.user) {
     const msg = linkError?.message?.includes('already registered')
       ? 'That email address already has a CalibrateIQ account.'
       : (linkError?.message ?? 'Failed to generate invite link.')
     return NextResponse.json({ error: msg }, { status: 400 })
+  }
+
+  // Record the firm in app_metadata, which users can't edit (user_metadata
+  // they can). The dashboard only trusts this when creating the advisor row.
+  const { error: metaError } = await admin.auth.admin.updateUserById(linkData.user.id, {
+    app_metadata: { role: 'sub_user', parent_advisor_id: advisor.id },
+  })
+  if (metaError) {
+    console.error('Invite: could not record firm membership', metaError)
+    await admin.auth.admin.deleteUser(linkData.user.id)
+    return NextResponse.json({ error: 'Failed to create the invite. Please try again.' }, { status: 500 })
   }
 
   const inviteUrl = linkData.properties.action_link

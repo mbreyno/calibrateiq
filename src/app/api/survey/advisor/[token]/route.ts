@@ -48,9 +48,20 @@ export async function GET(
   const prefAdvisorId = advisor.parent_advisor_id ?? advisor.id
   const { data: preferences } = await admin
     .from('investment_preferences')
-    .select('*')
+    .select('id, label, icon, sort_order')
     .eq('advisor_id', prefAdvisorId)
     .order('sort_order', { ascending: true })
 
-  return NextResponse.json({ advisor: brandingAdvisor, preferences: preferences ?? [] })
+  // Public response: branding only. Internal IDs (advisor id, parent firm id)
+  // never leave the server.
+  const publicAdvisor = {
+    firm_name:        brandingAdvisor.firm_name,
+    logo_url:         brandingAdvisor.logo_url,
+    brand_color:      brandingAdvisor.brand_color,
+    brand_accent:     brandingAdvisor.brand_accent,
+    brand_surface:    brandingAdvisor.brand_surface,
+    brand_text:       brandingAdvisor.brand_text,
+    custom_questions: brandingAdvisor.custom_questions,
+  }
+  return NextResponse.json({ advisor: publicAdvisor, preferences: preferences ?? [] })
 }

@@ -57,7 +57,19 @@ export async function GET(
     }
   }
 
-  return NextResponse.json({ client, advisor: brandingAdvisor })
+  // Public response: only what the survey page shows. Internal IDs and the
+  // client's contact details never leave the server.
+  return NextResponse.json({
+    client: { first_name: client.first_name, last_name: client.last_name, status: client.status },
+    advisor: {
+      firm_name:     brandingAdvisor.firm_name,
+      logo_url:      brandingAdvisor.logo_url,
+      brand_color:   brandingAdvisor.brand_color,
+      brand_accent:  brandingAdvisor.brand_accent,
+      brand_surface: brandingAdvisor.brand_surface,
+      brand_text:    brandingAdvisor.brand_text,
+    },
+  })
 }
 
 /**

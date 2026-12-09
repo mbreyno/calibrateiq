@@ -35,8 +35,20 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   if (!advisor) {
     const meta = user.user_metadata
-    const parentAdvisorId = (meta?.parent_advisor_id as string | null) ?? null
-    const isSubUserInvite = meta?.role === 'sub_user' && !!parentAdvisorId
+    // Team-member invites are recorded in app_metadata, which only the server
+    // (service role) can write; see /api/invite-sub-user. user_metadata is
+    // supplied by whoever signs up, so it must never decide firm membership.
+    const invite = user.app_metadata as { role?: string; parent_advisor_id?: string } | undefined
+    let parentAdvisorId: string | null = null
+    if (invite?.role === 'sub_user' && invite.parent_advisor_id) {
+      const { data: parent } = await adminClient
+        .from('advisors')
+        .select('id, parent_advisor_id')
+        .eq('id', invite.parent_advisor_id)
+        .maybeSingle()
+      if (parent && !parent.parent_advisor_id) parentAdvisorId = parent.id
+    }
+    const isSubUserInvite = !!parentAdvisorId
 
     const { data: newAdvisor } = await adminClient
       .from('advisors')

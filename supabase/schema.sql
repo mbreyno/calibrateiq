@@ -305,3 +305,22 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 -- /api/announcements/dismiss with the service role.
 ALTER TABLE public.advisors
   ADD COLUMN IF NOT EXISTS dismissed_announcements text[] NOT NULL DEFAULT '{}';
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Advisor self-edits (migration restrict_advisor_self_edits, 2026-12-09).
+-- The browser may update only profile/settings columns on the advisor's own
+-- row. Billing, firm membership, identity and dismissed_announcements are
+-- written only by server routes with the service role. Advisor rows are
+-- created by the dashboard layout (service role), never by the browser.
+-- Team-member invites are recorded in auth app_metadata (role, parent_advisor_id),
+-- which users cannot edit; user_metadata is never trusted for firm membership.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE public.advisors FROM anon, authenticated;
+GRANT UPDATE (
+  firm_name, logo_url, timezone, signature_block,
+  brand_color, brand_accent, brand_text, brand_surface,
+  ips_notes, notify_on_completion, custom_questions
+) ON TABLE public.advisors TO authenticated;
+DROP POLICY IF EXISTS "Advisors can insert own row" ON public.advisors;
+DROP POLICY IF EXISTS "Advisors can manage their own profile" ON public.advisors;
+ALTER POLICY "Advisors can update own row" ON public.advisors
+  USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
