@@ -9,14 +9,17 @@
 
 -- Helper: returns the "effective" advisor ID for the current user —
 -- either their own advisor ID, or their parent's if they are a sub-user.
-CREATE OR REPLACE FUNCTION get_effective_advisor_id()
+-- search_path is pinned and tables are schema-qualified (Supabase lint 0011);
+-- see migration pin_advisor_helper_search_path.
+CREATE OR REPLACE FUNCTION public.get_effective_advisor_id()
 RETURNS uuid
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
+SET search_path = ''
 AS $$
   SELECT COALESCE(a.parent_advisor_id, a.id)
-  FROM advisors a
+  FROM public.advisors a
   WHERE a.user_id = auth.uid()
   LIMIT 1;
 $$;

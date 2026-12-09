@@ -324,3 +324,24 @@ DROP POLICY IF EXISTS "Advisors can insert own row" ON public.advisors;
 DROP POLICY IF EXISTS "Advisors can manage their own profile" ON public.advisors;
 ALTER POLICY "Advisors can update own row" ON public.advisors
   USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- RLS helper functions (migration pin_advisor_helper_search_path, 2026-12-09).
+-- SECURITY DEFINER with a pinned, empty search_path; all references qualified.
+CREATE OR REPLACE FUNCTION public.get_effective_advisor_id()
+ RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $f$
+  SELECT COALESCE(a.parent_advisor_id, a.id)
+  FROM public.advisors a
+  WHERE a.user_id = auth.uid()
+  LIMIT 1;
+$f$;
+
+CREATE OR REPLACE FUNCTION public.get_sub_advisor_ids()
+ RETURNS SETOF uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $f$
+  SELECT s.id FROM public.advisors s
+  WHERE s.parent_advisor_id = (
+    SELECT a.id FROM public.advisors a WHERE a.user_id = auth.uid() LIMIT 1
+  );
+$f$;
