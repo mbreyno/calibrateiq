@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { Client } from '@/types'
+import AltruistAnnouncement from '@/components/AltruistAnnouncement'
+import { ALTRUIST_LAUNCH } from '@/lib/announcements'
+import { altruistVisibleTo, getAltruistConfig } from '@/lib/altruist'
 
 function StatusBadge({ status }: { status: Client['status'] }) {
   return status === 'completed' ? (
@@ -55,6 +58,21 @@ export default async function DashboardPage() {
         .order('created_at', { ascending: false })
     : { data: [] }
 
+  // Altruist launch announcement: shown until this advisor closes it.
+  const altruistCfg = getAltruistConfig()
+  const showAltruistNews = !!ownAdvisor && !!effectiveAdvisorId && !!altruistCfg
+    && altruistVisibleTo(user.email ?? '')
+    && !((ownAdvisor.dismissed_announcements as string[] | null) ?? []).includes(ALTRUIST_LAUNCH)
+  let altruistConnected = false
+  if (showAltruistNews) {
+    const { data: conn } = await adminClient
+      .from('altruist_connections')
+      .select('status, environment')
+      .eq('advisor_id', effectiveAdvisorId)
+      .maybeSingle()
+    altruistConnected = conn?.status === 'active' && conn.environment === altruistCfg.environment
+  }
+
   const totalClients     = clients?.length ?? 0
   const completedClients = clients?.filter(c => c.status === 'completed').length ?? 0
   const pendingClients   = totalClients - completedClients
@@ -62,6 +80,10 @@ export default async function DashboardPage() {
 
   return (
     <div className="p-6 lg:p-8 pt-20 lg:pt-8">
+      {showAltruistNews && (
+        <AltruistAnnouncement isFirmAdmin={!isSubUser} connected={altruistConnected} />
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>

@@ -25,6 +25,15 @@ export default function AltruistSettingsCard() {
     window.history.replaceState(null, '', url.pathname + url.search + url.hash)
   }, [])
 
+  // The card appears only after its status loads, so the browser's own jump
+  // to #integrations (from the dashboard announcement or the OAuth return)
+  // has nothing to land on. Scroll once it exists.
+  useEffect(() => {
+    if (status?.available && window.location.hash === '#integrations') {
+      document.getElementById('integrations')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [status?.available])
+
   if (!status?.available) return null
 
   const isConnected = connected ?? status.connected === true

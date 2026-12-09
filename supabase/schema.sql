@@ -299,3 +299,9 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 -- token functions. anon/authenticated have no grants on the table or the
 -- functions (the default privileges above are revoked for it); only the
 -- service role, used by /api/altruist/*, can reach them.
+
+-- Dashboard announcements (migration advisor_dismissed_announcements):
+-- IDs from src/lib/announcements.ts that the advisor has closed. Written by
+-- /api/announcements/dismiss with the service role.
+ALTER TABLE public.advisors
+  ADD COLUMN IF NOT EXISTS dismissed_announcements text[] NOT NULL DEFAULT '{}';
