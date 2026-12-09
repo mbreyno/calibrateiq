@@ -52,9 +52,9 @@ export default function AltruistAnnouncement({ isFirmAdmin, connected }: {
 
   return (
     <div role="region" aria-label="New: Altruist integration"
-      className="relative bg-forest-50 border border-forest-200 rounded-2xl p-5 sm:p-6 mb-6">
+      className="relative bg-gold-300 border border-gold-400 shadow-card rounded-2xl p-5 sm:p-6 mb-6">
       <button onClick={dismiss} aria-label="Dismiss announcement" title="Dismiss"
-        className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-forest-500 hover:text-forest-900 hover:bg-forest-100 transition-colors">
+        className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-forest-800 hover:text-forest-950 hover:bg-gold-400/50 transition-colors">
         <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
         </svg>
@@ -62,29 +62,29 @@ export default function AltruistAnnouncement({ isFirmAdmin, connected }: {
 
       <div className="pr-8">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-gold-700 bg-gold-300/30 px-2 py-0.5 rounded-full">New</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-cream-100 bg-forest-900 px-2 py-0.5 rounded-full">New</span>
           <h2 className="font-semibold text-forest-900">Import client accounts from Altruist</h2>
         </div>
-        <p className="text-sm text-forest-700 max-w-3xl">
+        <p className="text-sm text-forest-900 max-w-3xl">
           CalibrateIQ now connects to Altruist, so you no longer have to type account details into your IPS reports by hand.
         </p>
       </div>
 
       <ol className="grid gap-3 sm:grid-cols-3 mt-4">
         {steps.map((step, i) => (
-          <li key={step.title} className="bg-white rounded-xl border border-forest-100 p-3.5 text-sm">
+          <li key={step.title} className="bg-white rounded-xl border border-gold-400/70 p-3.5 text-sm">
             <div className="flex items-center gap-2 mb-1">
               <span className="w-5 h-5 rounded-full bg-forest-900 text-cream-100 text-[11px] font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
               <span className="font-semibold text-forest-900">{step.title}</span>
             </div>
-            <p className="text-forest-600 leading-relaxed">{step.text}</p>
+            <p className="text-forest-700 leading-relaxed">{step.text}</p>
           </li>
         ))}
       </ol>
 
       <div className="mt-4 flex items-center gap-x-4 gap-y-2 flex-wrap">
         {connected ? (
-          <p className="text-sm font-medium text-forest-800">
+          <p className="text-sm font-semibold text-forest-900">
             ✓ {isFirmAdmin ? 'Altruist is already connected for your firm.' : 'Your firm is already connected, so you can start importing now.'}
           </p>
         ) : isFirmAdmin ? (
@@ -94,9 +94,9 @@ export default function AltruistAnnouncement({ isFirmAdmin, connected }: {
             <span aria-hidden="true">→</span>
           </Link>
         ) : (
-          <p className="text-sm font-medium text-forest-800">Ask your firm admin to connect Altruist in Settings.</p>
+          <p className="text-sm font-semibold text-forest-900">Ask your firm admin to connect Altruist in Settings.</p>
         )}
-        <p className="text-xs text-forest-500">
+        <p className="text-xs text-forest-800">
           The connection is read-only: CalibrateIQ can’t make changes in Altruist, and full account numbers are never stored.
         </p>
       </div>
