@@ -38,12 +38,19 @@ export type AltruistConfig = {
   redirectUri: string
 }
 
+/** An env var with surrounding whitespace and one pair of wrapping quotes removed. */
+function envValue(name: string): string | undefined {
+  const raw = process.env[name]
+  if (raw === undefined) return undefined
+  return raw.trim().replace(/^(["'])([^]*)\1$/, '$2').trim()
+}
+
 /** Null until ALTRUIST_ENV, ALTRUIST_CLIENT_ID and ALTRUIST_CLIENT_SECRET are all set. */
 export function getAltruistConfig(): AltruistConfig | null {
-  const environment = process.env.ALTRUIST_ENV?.trim()
+  const environment = envValue('ALTRUIST_ENV')
   if (environment !== 'sandbox' && environment !== 'production') return null
-  const clientId = process.env.ALTRUIST_CLIENT_ID?.trim()
-  const clientSecret = process.env.ALTRUIST_CLIENT_SECRET?.trim()
+  const clientId = envValue('ALTRUIST_CLIENT_ID')
+  const clientSecret = envValue('ALTRUIST_CLIENT_SECRET')
   if (!clientId || !clientSecret) return null
   return {
     environment,
@@ -92,38 +99,73 @@ export class AltruistError extends Error {
 
 type TokenSet = { access_token: string; refresh_token: string; expires_in: number }
 
+const GRANT_ERROR = /invalid_grant|expired|revoked/i
+
 async function requestTokens(cfg: AltruistConfig, params: Record<string, string>): Promise<TokenSet> {
-  const fields: Record<string, string> = {
+  const withSecret: Record<string, string> = {
     client_id: cfg.clientId,
     client_secret: cfg.clientSecret,
     token_type: 'id',
     ...params,
   }
-  const url = `${cfg.apiBase}/oauth2/token`
-  const send = (asJson: boolean) => fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': asJson ? 'application/json' : 'application/x-www-form-urlencoded',
-      Accept: 'application/json',
-    },
-    body: asJson ? JSON.stringify(fields) : new URLSearchParams(fields).toString(),
-    cache: 'no-store',
-  })
+  const { client_secret: _secret, ...withoutSecret } = withSecret
+  const form = 'application/x-www-form-urlencoded'
 
-  let res = await send(false)
-  let text = await res.text()
-  // Altruist's docs don't state the body encoding. Retry as JSON only when the
-  // form body itself was refused, never after a grant error: codes are single-use.
-  if (res.status === 415 || (res.status === 400 && !/invalid_grant|expired|revoked/i.test(text))) {
-    console.warn('Altruist token endpoint refused a form body; retrying as JSON.', res.status, text.slice(0, 300))
-    res = await send(true)
+  // Altruist's docs say the client ID and secret go "in the request body"
+  // without saying how. Try each standard way of authenticating the client
+  // until one is accepted. Client checks happen before the code is redeemed,
+  // so retrying is safe; a grant error stops it, since codes are single-use.
+  const attempts: Array<{ method: string; contentType: string; body: string; authorization?: string }> = [
+    { method: 'form body', contentType: form, body: new URLSearchParams(withSecret).toString() },
+    {
+      method: 'basic header',
+      contentType: form,
+      body: new URLSearchParams(withoutSecret).toString(),
+      authorization: 'Basic ' + Buffer.from(`${cfg.clientId}:${cfg.clientSecret}`).toString('base64'),
+    },
+    { method: 'json body', contentType: 'application/json', body: JSON.stringify(withSecret) },
+  ]
+
+  let res: Response | null = null
+  let text = ''
+  for (const attempt of attempts) {
+    res = await fetch(`${cfg.apiBase}/oauth2/token`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': attempt.contentType,
+        Accept: 'application/json',
+        ...(attempt.authorization ? { Authorization: attempt.authorization } : {}),
+      },
+      body: attempt.body,
+      cache: 'no-store',
+    })
     text = await res.text()
+    if (res.ok) {
+      console.info('Altruist token request accepted via', attempt.method, `(${params.grant_type})`)
+      break
+    }
+    console.warn(`Altruist token request via ${attempt.method} refused:`, res.status, text.slice(0, 300))
+    const retryable = res.status === 415 || ((res.status === 400 || res.status === 401) && !GRANT_ERROR.test(text))
+    if (!retryable) break
   }
 
-  if (!res.ok) {
-    console.error('Altruist token request failed:', params.grant_type, res.status, text.slice(0, 500))
-    const grantRejected = res.status === 400 || res.status === 401
-    throw new AltruistError(grantRejected ? 'needs_reauth' : 'upstream', 'Altruist did not accept the sign-in.', res.status)
+  if (!res || !res.ok) {
+    const status = res?.status
+    const clientRejected = /invalid_client/i.test(text)
+    if (clientRejected) {
+      // Lengths only, never values: enough to spot a pasted-in typo or a mixed-up key.
+      console.error('Altruist rejected CalibrateIQ client credentials with every method.', {
+        environment: cfg.environment,
+        clientIdLength: cfg.clientId.length,
+        clientSecretLength: cfg.clientSecret.length,
+        secretHadQuotesOrSpaces: process.env.ALTRUIST_CLIENT_SECRET !== cfg.clientSecret,
+      })
+    } else {
+      console.error('Altruist token request failed:', params.grant_type, status, text.slice(0, 500))
+    }
+    // A credentials problem is ours to fix, not the firm's, so it doesn't mark the connection expired.
+    const grantRejected = !clientRejected && (status === 400 || status === 401)
+    throw new AltruistError(grantRejected ? 'needs_reauth' : 'upstream', 'Altruist did not accept the sign-in.', status)
   }
 
   let json: Record<string, unknown>
