@@ -5,7 +5,7 @@ export const metadata = {
   description: 'The agreement that governs your use of CalibrateIQ.',
 }
 
-const EFFECTIVE_DATE = 'June 19, 2026'
+const EFFECTIVE_DATE = 'December 9, 2026'
 
 export default function TermsPage() {
   return (
@@ -82,6 +82,14 @@ export default function TermsPage() {
               <li>You will provide your clients with whatever notices and obtain whatever consents are required under applicable law for the collection and processing through the Service.</li>
               <li>You will not use the Service in a way that violates any law, contract, or third-party right.</li>
             </ul>
+            <p className="mt-3">
+              <strong>Connected services.</strong> If you connect a third-party service such as
+              Altruist, you authorize us to access the data that service makes available to the
+              login you connect, and you confirm you are permitted to do so. Your use of that
+              service is governed by your agreement with its provider. We show third-party data as
+              we receive it; it may not reflect same-day activity, and we are not responsible for
+              its accuracy or availability. You can disconnect at any time from Settings.
+            </p>
           </section>
 
           <section>

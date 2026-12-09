@@ -46,7 +46,7 @@ export default function AltruistSettingsCard() {
       const res = await fetch('/api/altruist/disconnect', { method: 'POST' })
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error)
       setConnected(false)
-      setMessage({ ok: true, text: 'Altruist is disconnected. You can also revoke CalibrateIQ’s access from your Altruist account.' })
+      setMessage({ ok: true, text: 'Altruist is disconnected.' })
     } catch (err) {
       setMessage({ ok: false, text: (err instanceof Error && err.message) || 'Could not disconnect Altruist. Please try again.' })
     } finally {

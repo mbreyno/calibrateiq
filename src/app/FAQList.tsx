@@ -24,6 +24,14 @@ const FAQS = [
     a: 'Yes — this is an option you can toggle on or off in Firm Settings. When enabled, a signature page is added to the end of the exported PDF.',
   },
   {
+    q: 'Does CalibrateIQ integrate with Altruist?',
+    a: 'Yes. If your firm custodies with Altruist, your firm admin can connect it once from Settings by signing in with their Altruist login. After that, anyone at your firm can search Altruist households while editing a report and import accounts into the Accounts & Strategy list. The account name, last four digits, and tax treatment fill in automatically, and you add the strategy and purpose. The integration is included on every plan.',
+  },
+  {
+    q: 'What client data does CalibrateIQ access from Altruist?',
+    a: 'The connection is read-only, so CalibrateIQ can’t make any changes in Altruist. It looks up household names and account details only when you search or import. CalibrateIQ saves just what you add to a report: the account name, last four digits, and tax treatment. Full account numbers and balances are never stored. The connection tokens are encrypted, and your firm admin can disconnect at any time from Settings.',
+  },
+  {
     q: 'There are other risk tolerance tools out there — why build this one?',
     a: 'Many existing tools are too complicated, too expensive, and incorrectly base risk profiles on client preference instead of capacity. CalibrateIQ is a simple, low-cost alternative that measures what truly matters.',
   },

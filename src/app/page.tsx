@@ -38,6 +38,7 @@ export default function LandingPage() {
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-forest-800">
             <a href="#features" className="hover:text-forest-900">Features</a>
             <a href="#how-it-works" className="hover:text-forest-900">How It Works</a>
+            <a href="#integrations" className="hover:text-forest-900">Integrations</a>
             <a href="#pricing" className="hover:text-forest-900">Pricing</a>
           </div>
           <div className="flex items-center gap-3">
@@ -440,6 +441,7 @@ export default function LandingPage() {
               {[
                 'Individual and joint household reports',
                 'Advisor notes field on every report',
+                'Accounts & strategy list, with account import from Altruist',
                 'Investor Understanding & Acceptance section built in',
                 'Portfolio Category Legend with all 5 risk categories',
                 'Full survey Q&A printed with the report',
@@ -566,6 +568,99 @@ export default function LandingPage() {
               </div>
             </div>
 
+          </div>
+        </div>
+      </section>
+
+      {/* ── ALTRUIST INTEGRATION ────────────────────────────────────────── */}
+      <section id="integrations" className="py-24 px-4 sm:px-6 lg:px-8 bg-cream-200/60 scroll-mt-16">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 items-center">
+
+          {/* Import panel mockup */}
+          <div className="order-2 lg:order-1 rounded-2xl overflow-hidden border border-cream-300 shadow-elevated bg-white">
+            <div className="px-5 py-4 border-b border-cream-200 flex items-center justify-between">
+              <div>
+                <div className="text-xs text-forest-600 font-medium mb-0.5">Accounts &amp; Strategy</div>
+                <div className="text-sm font-bold text-forest-900">Import from Altruist</div>
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-forest-700 bg-forest-100 px-2 py-0.5 rounded-full">Read-only</span>
+            </div>
+            <div className="bg-cream-50 p-4">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-cream-300 bg-white text-sm text-forest-900 mb-3">
+                <svg className="w-4 h-4 text-forest-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd"/>
+                </svg>
+                Thornton
+              </div>
+              <div className="text-sm font-semibold text-forest-900 mb-2">Thornton Household</div>
+              <div className="space-y-1.5">
+                {ALTRUIST_MOCK_ACCOUNTS.map(a => (
+                  <div key={a.lastFour}
+                    className={`flex items-start gap-3 px-3 py-2 rounded-lg border border-cream-300 bg-white ${a.listed ? 'opacity-60' : ''}`}>
+                    <span className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center flex-shrink-0 ${a.listed ? 'border border-cream-400' : 'bg-forest-700'}`}>
+                      {!a.listed && (
+                        <svg className="w-3 h-3 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/>
+                        </svg>
+                      )}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-xs font-medium text-forest-900">
+                        {a.name} <span className="text-forest-500 font-normal tabular-nums">••{a.lastFour}</span>
+                      </span>
+                      <span className="block text-[11px] text-forest-500">
+                        {a.type} · {a.tax}{a.listed && ' · Already listed'}
+                      </span>
+                    </span>
+                    <span className="text-xs text-forest-700 tabular-nums">{a.balance}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 w-full bg-forest-900 text-cream-100 font-semibold text-xs py-2.5 rounded-xl text-center">
+                Add 3 accounts
+              </div>
+              <p className="text-[11px] text-forest-400 mt-2">Balances are shown for reference and aren&apos;t saved to the report.</p>
+            </div>
+          </div>
+
+          <div className="order-1 lg:order-2">
+            <div className="inline-flex items-center gap-2 text-sm font-medium text-forest-700 bg-forest-100 px-3 py-1 rounded-full mb-4">
+              New: Altruist integration
+            </div>
+            <h2 className="text-4xl font-bold text-forest-900 mb-5">
+              Pull client accounts straight from Altruist.
+            </h2>
+            <p className="text-forest-700/70 leading-relaxed mb-6">
+              If your firm custodies with Altruist, you no longer have to retype account details
+              into an IPS. Search for the household while you edit a report, check the accounts
+              you want, and CalibrateIQ fills in the account list for you.
+            </p>
+            <ol className="space-y-4 mb-7">
+              {ALTRUIST_STEPS.map((s, i) => (
+                <li key={s.title} className="flex gap-3.5">
+                  <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-forest-900 text-cream-100 text-sm font-bold flex items-center justify-center">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-forest-900 text-sm">{s.title}</span>
+                    <span className="block text-sm text-forest-700/80 leading-relaxed">{s.description}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <ul className="space-y-3">
+              {[
+                'Read-only access: CalibrateIQ can’t make changes in Altruist',
+                'Full account numbers and balances are never stored',
+                'Connection tokens are encrypted, and you can disconnect anytime',
+                'Included on every plan',
+              ].map(item => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-forest-800">
+                  <CheckIcon />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -834,6 +929,32 @@ const FEATURES = [
     description:
       'Export any report as a print-ready PDF with your firm logo, name, and all survey responses included. Three clean pages, professionally formatted.',
   },
+]
+
+const ALTRUIST_STEPS = [
+  {
+    title: 'Connect once',
+    description:
+      'Your firm admin signs in with their Altruist login from Settings. After that, everyone at your firm can import accounts.',
+  },
+  {
+    title: 'Search and select',
+    description:
+      'Open a report\u2019s Accounts & Strategy section, click Import from Altruist, find the household, and check the accounts to add.',
+  },
+  {
+    title: 'Finish the details',
+    description:
+      'Account name, last four digits, and tax treatment fill in automatically. Add the strategy and purpose, then save.',
+  },
+]
+
+// Sample data for the import mockup (fictional household).
+const ALTRUIST_MOCK_ACCOUNTS = [
+  { name: 'James Roth IRA', lastFour: '4821', type: 'Roth IRA', tax: 'Tax-free', balance: '$186,400', listed: false },
+  { name: 'Laura Traditional IRA', lastFour: '7710', type: 'Traditional IRA', tax: 'Tax-deferred', balance: '$242,950', listed: false },
+  { name: 'Joint Brokerage', lastFour: '3092', type: 'Joint (JTWROS)', tax: 'Taxable', balance: '$318,200', listed: false },
+  { name: 'Emergency Cash', lastFour: '1148', type: 'High Yield Cash (Joint)', tax: 'Taxable', balance: '$42,600', listed: true },
 ]
 
 const STEPS = [

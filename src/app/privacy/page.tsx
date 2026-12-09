@@ -5,7 +5,7 @@ export const metadata = {
   description: 'How CalibrateIQ collects, uses, and protects information from advisors and their clients.',
 }
 
-const EFFECTIVE_DATE = 'June 19, 2026'
+const EFFECTIVE_DATE = 'December 9, 2026'
 
 export default function PrivacyPage() {
   return (
@@ -50,12 +50,30 @@ export default function PrivacyPage() {
               <li>Survey responses to questions about risk tolerance, time horizon, and investment preferences.</li>
               <li>Any free-text comments the client adds.</li>
             </ul>
+            <p className="mb-3 mt-4"><strong>From a custodian your firm connects (currently Altruist):</strong></p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>
+                When you search or import, we receive the household names and account details
+                (such as account name, registration type, account number, status, and balance)
+                that the connected Altruist login can access.
+              </li>
+              <li>
+                We store only what you add to a report: the account name, the last four digits of
+                the account number, and the tax treatment. Full account numbers and balances are
+                shown to you but are not stored.
+              </li>
+              <li>
+                We store the access tokens Altruist issues for your firm&rsquo;s connection,
+                encrypted, so the connection stays active. We never receive your Altruist password.
+              </li>
+            </ul>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-forest-950 mb-2">3. How we use information</h2>
             <ul className="list-disc pl-6 space-y-1">
               <li>To provide the Service: store survey responses, calculate risk scores, generate IPS documents, and display results to the advisor who collected them.</li>
+              <li>To look up account information from a custodian you have connected, when you search for or import accounts.</li>
               <li>To operate accounts and process subscription billing.</li>
               <li>To communicate with advisors about their account, security, and service updates.</li>
               <li>To improve, secure, and troubleshoot the Service.</li>
@@ -79,6 +97,7 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-6 space-y-1">
               <li>With the advisor (and any sub-users that advisor has invited) who owns the client record.</li>
               <li>With our subprocessors, who help us run the Service under written contracts.</li>
+              <li>With a custodian you choose to connect, such as Altruist, limited to the requests needed to search for and import accounts (for example, the household name you search for). Your use of the custodian is governed by your own agreement with it.</li>
               <li>To comply with legal process, protect rights, or respond to security incidents.</li>
               <li>In connection with a merger, acquisition, or sale of assets, subject to this policy continuing to apply.</li>
             </ul>
@@ -91,7 +110,8 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-6 space-y-1">
               <li><strong>Supabase</strong> &mdash; database, authentication, and file storage.</li>
               <li><strong>Stripe</strong> &mdash; subscription billing and payment processing.</li>
-              <li><strong>Netlify</strong> &mdash; web hosting and content delivery.</li>
+              <li><strong>Vercel</strong> &mdash; web hosting and content delivery.</li>
+              <li><strong>Resend</strong> &mdash; delivery of account and notification emails.</li>
             </ul>
           </section>
 
@@ -102,6 +122,10 @@ export default function PrivacyPage() {
               reasonable period afterwards to support business, legal, and audit requirements.
               Advisors can delete client records from their dashboard at any time, which removes
               the underlying client data from our active systems.
+            </p>
+            <p className="mt-3">
+              When a firm disconnects Altruist, we delete the stored access tokens immediately.
+              Accounts already added to reports remain until you remove them.
             </p>
           </section>
 
