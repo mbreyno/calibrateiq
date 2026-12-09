@@ -9,7 +9,7 @@ import type { TaxTreatment } from '@/types'
 
 export type AltruistEnvironment = 'sandbox' | 'production'
 
-const HOSTS: Record<AltruistEnvironment, { api: string; oauth: string }> = {
+export const HOSTS: Record<AltruistEnvironment, { api: string; oauth: string }> = {
   sandbox: {
     api: 'https://openapi.stage1.altruistnet.tech/altruist-open-api',
     oauth: 'https://oauth.stage1.altruistnet.tech',
