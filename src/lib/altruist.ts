@@ -9,7 +9,7 @@ import type { TaxTreatment } from '@/types'
 
 export type AltruistEnvironment = 'sandbox' | 'production'
 
-export const HOSTS: Record<AltruistEnvironment, { api: string; oauth: string }> = {
+const HOSTS: Record<AltruistEnvironment, { api: string; oauth: string }> = {
   sandbox: {
     api: 'https://openapi.stage1.altruistnet.tech/altruist-open-api',
     oauth: 'https://oauth.stage1.altruistnet.tech',
@@ -99,74 +99,36 @@ export class AltruistError extends Error {
 
 type TokenSet = { access_token: string; refresh_token: string; expires_in: number }
 
-const GRANT_ERROR = /invalid_grant|expired|revoked/i
-
 async function requestTokens(cfg: AltruistConfig, params: Record<string, string>): Promise<TokenSet> {
-  const withSecret: Record<string, string> = {
-    client_id: cfg.clientId,
-    client_secret: cfg.clientSecret,
-    token_type: 'id',
-    ...params,
-  }
-  const { client_secret: _secret, ...withoutSecret } = withSecret
-  const form = 'application/x-www-form-urlencoded'
+  // Client credentials go in the form body (confirmed against production 2026-12-09).
+  const res = await fetch(`${cfg.apiBase}/oauth2/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: new URLSearchParams({
+      client_id: cfg.clientId,
+      client_secret: cfg.clientSecret,
+      token_type: 'id',
+      ...params,
+    }).toString(),
+    cache: 'no-store',
+  })
+  const text = await res.text()
 
-  // Altruist's docs say the client ID and secret go "in the request body"
-  // without saying how. Try each standard way of authenticating the client
-  // until one is accepted. Client checks happen before the code is redeemed,
-  // so retrying is safe; a grant error stops it, since codes are single-use.
-  const attempts: Array<{ method: string; contentType: string; body: string; authorization?: string }> = [
-    { method: 'form body', contentType: form, body: new URLSearchParams(withSecret).toString() },
-    {
-      method: 'basic header',
-      contentType: form,
-      body: new URLSearchParams(withoutSecret).toString(),
-      authorization: 'Basic ' + Buffer.from(`${cfg.clientId}:${cfg.clientSecret}`).toString('base64'),
-    },
-    { method: 'json body', contentType: 'application/json', body: JSON.stringify(withSecret) },
-  ]
-
-  let res: Response | null = null
-  let text = ''
-  for (const attempt of attempts) {
-    res = await fetch(`${cfg.apiBase}/oauth2/token`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': attempt.contentType,
-        Accept: 'application/json',
-        ...(attempt.authorization ? { Authorization: attempt.authorization } : {}),
-      },
-      body: attempt.body,
-      cache: 'no-store',
-    })
-    text = await res.text()
-    if (res.ok) {
-      console.info('Altruist token request accepted via', attempt.method, `(${params.grant_type})`)
-      break
-    }
-    console.warn(`Altruist token request via ${attempt.method} refused:`, res.status, text.slice(0, 300))
-    const retryable = res.status === 415 || ((res.status === 400 || res.status === 401) && !GRANT_ERROR.test(text))
-    if (!retryable) break
-  }
-
-  if (!res || !res.ok) {
-    const status = res?.status
+  if (!res.ok) {
+    // invalid_client means CalibrateIQ's own ID/secret are wrong for this
+    // environment (the sandbox rejects the production pair). That's ours to
+    // fix, so it doesn't mark the firm's connection as expired.
     const clientRejected = /invalid_client/i.test(text)
-    if (clientRejected) {
-      // Lengths only, never values: enough to spot a pasted-in typo or a mixed-up key.
-      console.error('Altruist rejected CalibrateIQ client credentials with every method.', {
-        environment: cfg.environment,
-        clientIdLength: cfg.clientId.length,
-        clientSecretLength: cfg.clientSecret.length,
-        secretHadQuotesOrSpaces: process.env.ALTRUIST_CLIENT_SECRET !== cfg.clientSecret,
-      })
-    } else {
-      console.error('Altruist token request failed:', params.grant_type, status, text.slice(0, 500))
-    }
-    // A credentials problem is ours to fix, not the firm's, so it doesn't mark the connection expired.
-    const grantRejected = !clientRejected && (status === 400 || status === 401)
-    throw new AltruistError(grantRejected ? 'needs_reauth' : 'upstream', 'Altruist did not accept the sign-in.', status)
+    console.error(
+      clientRejected
+        ? `Altruist rejected CalibrateIQ's client ID/secret for ${cfg.environment}; check ALTRUIST_CLIENT_ID/SECRET match ALTRUIST_ENV.`
+        : 'Altruist token request failed:',
+      params.grant_type, res.status, text.slice(0, 500),
+    )
+    const grantRejected = !clientRejected && (res.status === 400 || res.status === 401)
+    throw new AltruistError(grantRejected ? 'needs_reauth' : 'upstream', 'Altruist did not accept the sign-in.', res.status)
   }
+  console.info('Altruist token request succeeded:', params.grant_type)
 
   let json: Record<string, unknown>
   try { json = JSON.parse(text) } catch { json = {} }
